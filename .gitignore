@@ -361,3 +361,44 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+###############################################################################
+# Unreal Engine
+###############################################################################
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vsconfig
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+
+# Compiled source files
+*.pyc
+
+# Precompiled Assets
+SourceArt/**/*.png
+SourceArt/**/*.tga
+
+# Builds
+Binaries/
+Build/
+!Build/*/*.sh
+!Build/*/*.ini
+
+# Whitelist PNGs and icons specifically needed
+!/Config/**/*.png
+!Content/**/*.png
+
+# Don't ignore icon files
+!/Build/**/Resources/*.ico
+
+# Rider
+.idea/
