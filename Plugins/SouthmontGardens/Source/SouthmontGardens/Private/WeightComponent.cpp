@@ -99,10 +99,24 @@ void UWeightComponent::BroadcastWeightState()
 
 float UWeightComponent::GetSpeedMultiplier() const
 {
-	return FMath::Lerp(1.f, SpeedMultiplierAtMaxWeight, FMath::Clamp(GetEncumbrancePercent(), 0.f, 1.f));
+	const float Percent = FMath::Clamp(GetEncumbrancePercent(), 0.f, 1.f);
+
+	if (SpeedMultiplierCurve)
+	{
+		return SpeedMultiplierCurve->GetFloatValue(Percent);
+	}
+
+	return FMath::Lerp(1.f, SpeedMultiplierFloor, Percent);
 }
 
 float UWeightComponent::GetStaminaDrainMultiplier() const
 {
-	return FMath::Lerp(1.f, StaminaDrainMultiplierAtMaxWeight, FMath::Clamp(GetEncumbrancePercent(), 0.f, 1.f));
+	const float Percent = FMath::Clamp(GetEncumbrancePercent(), 0.f, 1.f);
+
+	if (StaminaDrainMultiplierCurve)
+	{
+		return StaminaDrainMultiplierCurve->GetFloatValue(Percent);
+	}
+
+	return FMath::Lerp(1.f, StaminaDrainMultiplierCeiling, Percent);
 }

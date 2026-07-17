@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Curves/CurveFloat.h"
 #include "Engine/DataTable.h"
 #include "WeightComponent.generated.h"
 
@@ -52,11 +53,11 @@ public:
 	UFUNCTION(BlueprintPure, Category="Weight")
 	bool IsOverEncumbered() const { return GetEncumbrancePercent() >= OverEncumberedThreshold; }
 
-	/** 1.0 at no load, lerping down to SpeedMultiplierAtMaxWeight at full capacity. Feed into Mover's max speed. */
+	/** Evaluates SpeedMultiplierCurve at the current encumbrance percent (0-1). Feed into Mover's max speed. */
 	UFUNCTION(BlueprintPure, Category="Weight|Movement")
 	float GetSpeedMultiplier() const;
 
-	/** 1.0 at no load, lerping up to StaminaDrainMultiplierAtMaxWeight at full capacity. Multiply stamina drain by this. */
+	/** Evaluates StaminaDrainMultiplierCurve at the current encumbrance percent (0-1). Multiply stamina drain by this. */
 	UFUNCTION(BlueprintPure, Category="Weight|Stamina")
 	float GetStaminaDrainMultiplier() const;
 
@@ -86,11 +87,25 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weight", meta=(ClampMin="0.0"))
 	float OverEncumberedThreshold = 1.f;
 
+	/**
+	 * Maps encumbrance percent (X: 0-1) to a movement speed multiplier (Y), evaluated
+	 * in the curve editor. Unset falls back to a linear lerp down to SpeedMultiplierFloor.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weight|Movement")
+	TObjectPtr<UCurveFloat> SpeedMultiplierCurve;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weight|Movement", meta=(ClampMin="0.0", ClampMax="1.0"))
-	float SpeedMultiplierAtMaxWeight = 0.5f;
+	float SpeedMultiplierFloor = 0.5f;
+
+	/**
+	 * Maps encumbrance percent (X: 0-1) to a stamina drain multiplier (Y), evaluated
+	 * in the curve editor. Unset falls back to a linear lerp up to StaminaDrainMultiplierCeiling.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weight|Stamina")
+	TObjectPtr<UCurveFloat> StaminaDrainMultiplierCurve;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Weight|Stamina", meta=(ClampMin="1.0"))
-	float StaminaDrainMultiplierAtMaxWeight = 2.f;
+	float StaminaDrainMultiplierCeiling = 2.f;
 
 	UFUNCTION()
 	void OnRep_CurrentWeight();
